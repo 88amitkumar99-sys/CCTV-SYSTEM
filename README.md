@@ -49,7 +49,7 @@ Everything is configured in a web panel, in English: `http://<device-ip>:200`
 ## Install
 
 ```sh
-git clone https://github.com/<your-user>/CCTV-SYSTEM.git /opt/CCTV-SYSTEM
+git clone https://github.com/88amitkumar99-sys/CCTV-SYSTEM.git /opt/CCTV-SYSTEM
 cd /opt/CCTV-SYSTEM
 sh run.sh            # builds the image and starts the container
 ```
