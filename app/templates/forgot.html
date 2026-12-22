@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Forgot password - CCTV-SYSTEM{% endblock %}
+{% block body %}
+<main class="auth-wrap">
+  <div class="auth-card" id="forgotCard" data-telegram="{{ 1 if telegram_ready else 0 }}">
+    <img class="auth-logo" src="/static/logo.svg" alt="">
+    <h1>Forgot password</h1>
+
+    {% if telegram_ready %}
+    <!-- step 1 -->
+    <div id="fgStep1">
+      <p class="muted">A 6 digit code is sent to your Telegram bot (the same chat that receives the alerts).
+        The code is valid for 10 minutes.</p>
+      <button class="btn primary wide" type="button" id="fgSend">Send code to Telegram</button>
+    </div>
+    <!-- step 2 -->
+    <form id="fgStep2" class="hidden" autocomplete="off">
+      <p class="muted">Enter the code from Telegram and choose a new password.</p>
+      <label class="f"><span>Code</span>
+        <input type="text" id="fgCode" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code" required></label>
+      <label class="f"><span>New password</span>
+        <input type="password" id="fgPw1" autocomplete="new-password" required></label>
+      <label class="f"><span>Repeat new password</span>
+        <input type="password" id="fgPw2" autocomplete="new-password" required></label>
+      <button class="btn primary wide" type="submit" id="fgSave">Set new password</button>
+      <button class="btn wide" type="button" id="fgResend">Send a new code</button>
+    </form>
+    {% else %}
+    <p class="muted">Telegram is not set up yet, so a code cannot be sent.</p>
+    <div class="msg warn">
+      Remove the password from the Pi, then open the panel and set a new one on the Security page:
+      <pre class="cmd">docker exec CCTV-SYSTEM python -m app.resetpw</pre>
+    </div>
+    {% endif %}
+
+    <div class="msg bad hidden" id="authErr"></div>
+    <a class="auth-link" href="/login">Back to sign in</a>
+  </div>
+</main>
+{% endblock %}
+{% block scripts %}<script src="/static/auth.js"></script>{% endblock %}

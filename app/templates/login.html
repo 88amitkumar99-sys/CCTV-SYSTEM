@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Sign in - CCTV-SYSTEM{% endblock %}
+{% block body %}
+<main class="auth-wrap">
+  <form class="auth-card" id="loginForm" data-next="{{ next }}">
+    <img class="auth-logo" src="/static/logo.svg" alt="">
+    <h1>Sign in</h1>
+    <p class="muted">Enter the panel password to continue.</p>
+    <label class="f"><span>Password</span>
+      <input type="password" id="pw" autocomplete="current-password" autofocus required></label>
+    <div class="msg bad hidden" id="authErr"></div>
+    <button class="btn primary wide" type="submit" id="authGo">Sign in</button>
+    <a class="auth-link" href="/forgot">Forgot password?</a>
+  </form>
+</main>
+{% endblock %}
+{% block scripts %}<script src="/static/auth.js"></script>{% endblock %}
