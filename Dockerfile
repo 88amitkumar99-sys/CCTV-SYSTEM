@@ -25,6 +25,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
+COPY run_app.py .
 
 # /data = configuration, small state files and logs (SD card). Videos never go there.
 VOLUME ["/data"]
@@ -34,4 +35,4 @@ HEALTHCHECK --interval=60s --timeout=8s --start-period=30s --retries=3 \
   CMD python -c "import os,urllib.request; urllib.request.urlopen('http://127.0.0.1:%s/healthz' % os.environ.get('PORT','200'), timeout=5)"
 
 STOPSIGNAL SIGTERM
-CMD ["python", "-m", "app.main"]
+CMD ["python", "run_app.py"]

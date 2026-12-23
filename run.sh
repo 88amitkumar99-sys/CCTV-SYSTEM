@@ -45,7 +45,7 @@ if [ -f /etc/rc.local ] && ! grep -q "CCTV-SYSTEM/boot.sh\|$(pwd)/boot.sh" /etc/
 fi
 sh "$(pwd)/boot.sh" nostart >/dev/null 2>&1 || true      # starts the restart helper now
 sleep 2
-if [ -f data/watcher_alive ] && [ -n "$(find data/watcher_alive -mmin -1 2>/dev/null)" ]; then
+if [ -f data/watcher2_alive ] && [ -n "$(find data/watcher2_alive -mmin -1 2>/dev/null)" ]; then
   echo "Restart helper: running"
 else
   echo "Restart helper: NOT running (see data/boot.log) - the panel's Restart now button will not work"

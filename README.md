@@ -11,8 +11,8 @@ Everything is configured in a web panel, in English: `http://<device-ip>:200`
 
 **Recording**
 * RTSP cameras (URL + live test) and ONVIF cameras (network search or manual IP). Per-camera RTSP | ONVIF slide toggle.
-* Any number of cameras, each with its own On/Off switch, microphone (audio) on/off and **its own schedule**
-  (days of the week + start/end time, past midnight allowed).
+* Any number of cameras, each with its own On/Off switch, microphone (audio) on/off.
+* **Schedule recording** (Recording Config, same for all cameras): days of the week + start/end time, past midnight allowed.
 * Files are cut on the clock (15:00, 15:15, ...). Duration 15 min, 30 min or custom (1-720 min).
 * Optional "Make videos smaller" (H.264 light/medium, H.265 strong), encoded while recording so RAM never holds the big original.
 * **Record first to**: RAM (fast, no drive wear, best for normal files) or USB drive (for very big files).
@@ -49,7 +49,7 @@ Everything is configured in a web panel, in English: `http://<device-ip>:200`
 ## Install
 
 ```sh
-git clone https://github.com/88amitkumar99-sys/CCTV-SYSTEM.git /opt/CCTV-SYSTEM
+git clone https://github.com/<your-user>/CCTV-SYSTEM.git /opt/CCTV-SYSTEM
 cd /opt/CCTV-SYSTEM
 sh run.sh            # builds the image and starts the container
 ```
@@ -84,9 +84,9 @@ and delete the `data` folder.
 ### Camera Setup
 **Add Camera** opens **Camera Config** and **Recording Config**.
 
-*Camera Config*: name, RTSP or ONVIF source, microphone, schedule recording, **Test camera** (live preview).
+*Camera Config*: name, RTSP or ONVIF source, microphone, **Test camera** (live preview).
 *Recording Config* (all cameras): duration, split size (46 MB default for the bot, 1900 MB in account mode),
-Record first to, RAM size, Save to USB / Cloud Upload, Telegram mode, USB auto delete, Make videos smaller.
+Record first to, RAM size, schedule recording, Save to USB / Cloud Upload, Telegram mode, USB auto delete, Make videos smaller.
 
 Changes are saved **only** with the Save button. Close / x / Esc closes the window without saving.
 
@@ -113,6 +113,13 @@ raw log (zoom, full screen), camera tabs, **Down time history**, per-file tracki
 Tabs for **Telegram**, **Google Drive** and **USB drive**. Telegram history needs your own Telegram account
 (a bot cannot read old messages). Pick files, **Start downloading**; progress, speed and Cancel are shown,
 failed files retry twice, and the drive goes back to sleep afterwards.
+
+### Update (menu `⋮` > Update)
+Shows the installed and the newest version on GitHub. **Update now** downloads the newest code (with a download bar), installs it
+(second bar) and restarts the container; settings, password and recordings stay. The new code is stored in `data/code`;
+**Use the original version** deletes it again. A broken download never replaces a working version. The page cannot change
+`run.sh`, `boot.sh` or the Docker image: if the update says new packages are needed, run `sh run.sh` once.
+Use `UPDATE_REPO` / `UPDATE_BRANCH` environment variables to update from a fork.
 
 ### Security
 Setup and Download pages ask for a password (created the first time Setup opens). Auto logout after 30 min / 1 h / 3 h / custom.
@@ -146,6 +153,7 @@ app/static    panel JavaScript and CSS
 app/templates panel pages
 tests/        unit, API and end-to-end tests
 run.sh        build + start the container
+run_app.py    container entry point (uses data/code from the Update page when present)
 boot.sh       RAM disk at boot + restart helper
 Dockerfile, docker-compose.yml, requirements.txt
 ```
@@ -160,7 +168,7 @@ python3 tests/e2e.py        # real ffmpeg + fake Telegram, several minutes
 
 ## Notes
 
-* The panel has no HTTPS. Keep it on your home network and do not expose port 200 to the internet.
+* Keep the panel on your home network and do not expose it to the internet directly.
 * Your `data/` folder (tokens, password hash, settings) is never committed; see `.gitignore`.
 
 ## License

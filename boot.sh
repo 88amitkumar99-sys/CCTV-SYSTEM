@@ -34,11 +34,11 @@ apply_ram_and_restart() {
 watch() {
   mkdir -p "$DATA"
   echo $$ > "$DATA/watcher.pid"
-  rm -f "$DATA/restart_request"
+  rm -f "$DATA/restart_request2"
   while true; do
-    touch "$DATA/watcher_alive"
-    if [ -f "$DATA/restart_request" ]; then
-      rm -f "$DATA/restart_request"
+    touch "$DATA/watcher2_alive"
+    if [ -f "$DATA/restart_request2" ]; then
+      rm -f "$DATA/restart_request2"
       apply_ram_and_restart
     fi
     sleep 3
@@ -48,11 +48,14 @@ watch() {
 is_mounted() { grep -q " $1 tmpfs " /proc/mounts 2>/dev/null; }     # "mountpoint" is missing on some OpenWrt images
 
 start_watcher() {
-  # always replace an older helper (it may be an old version of this script that does not know "Restart now")
-  if [ -f "$DATA/watcher.pid" ]; then
-    kill "$(cat "$DATA/watcher.pid" 2>/dev/null)" 2>/dev/null || true
-    sleep 1
-  fi
+  # stop EVERY running helper, also old versions (they have no pid file and would steal the request): look at /proc
+  for d in /proc/[0-9]*; do
+    p="${d#/proc/}"
+    [ "$p" = "$$" ] && continue
+    if tr '\0' ' ' < "$d/cmdline" 2>/dev/null | grep -q "[b]oot.sh watch"; then kill "$p" 2>/dev/null || true; fi
+  done
+  rm -f "$DATA/watcher_alive"
+  sleep 1
   # no "nohup" on some OpenWrt images: plain background job inside a subshell (setsid when it exists)
   if command -v setsid >/dev/null 2>&1; then
     setsid sh "$DIR/boot.sh" watch >>"$DATA/boot.log" 2>&1 < /dev/null &
