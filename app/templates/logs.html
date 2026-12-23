@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Live Logs - CCTV-SYSTEM{% endblock %}
+{% block headtitle %}Live Logs{% endblock %}
+{% block body %}
+<main class="wrap">
+  <!-- upload progress: only shown while a file is being uploaded -->
+  <section class="upload-card hidden" id="uploadCard" aria-live="polite">
+    <div class="up-head">
+      <span class="up-title" id="upTitle">No upload running</span>
+      <span class="up-speed" id="upSpeed"></span>
+    </div>
+    <div class="up-bar"><i id="upFill" style="width:0%"></i></div>
+    <div class="up-foot">
+      <span id="upDetail">Files are uploaded as soon as they are recorded.</span>
+      <b id="upPct"></b>
+    </div>
+  </section>
+
+  <div class="live-bar"><button class="btn primary" type="button" id="btnLive">Live view</button></div>
+  <div class="status-strip" id="strip"></div>
+  <button class="hdd-btn unknown hidden" type="button" id="hddBtn" title="Check the state of the USB hard drive: green = active, blue = sleeping, red = not connected">
+    <span class="dot"></span><span id="hddLabel">Check hard drive</span>
+  </button>
+
+  <!-- RAM usage bar (above the raw logs) -->
+  <div class="ram ok hidden" id="ramBox" aria-label="RAM disk usage">
+    <div class="ram-head"><b>RAM (recordings wait here)</b><span id="ramPct">0% full</span></div>
+    <div class="bar" role="progressbar" id="ramBar" aria-valuemin="0" aria-valuemax="100"><i id="ramFill"></i></div>
+    <div class="nums"><span><b id="ramUsed">0 MB</b> used</span><span><b id="ramFree">-</b> free</span><span><b id="ramTotal">-</b> total</span></div>
+  </div>
+
+  <!-- Raw logs: black terminal window, open by default, can be collapsed -->
+  <section class="panel">
+    <details class="fold" id="rawFold" open>
+      <summary>Raw logs</summary>
+      <div class="camtabs" id="camTabs" role="tablist" aria-label="Show logs of one camera"></div>
+      <div class="term">
+        <div class="term-bar">
+          <span class="term-title">cctv-system.log</span>
+          <span class="term-tools">
+            <label class="row tiny"><input type="checkbox" id="rawScroll" checked> Auto-scroll</label>
+            <button class="exit-btn hidden" type="button" id="exitFull">Exit full screen</button>
+            <button class="tbtn full-btn" type="button" id="fullBtn" title="Full screen" aria-label="Full screen log">&#9974;</button>
+            <button class="tbtn" type="button" id="zoomOut" title="Smaller text" aria-label="Zoom out">&minus;</button>
+            <button class="tbtn" type="button" id="zoomIn" title="Larger text" aria-label="Zoom in">+</button>
+          </span>
+        </div>
+        <div class="term-body" id="rawLog" aria-live="off"></div>
+      </div>
+    </details>
+  </section>
+
+  <!-- Down time history -->
+  <section class="panel">
+    <h2>Down time history</h2>
+    <details class="fold dt" id="dtPower"><summary><span class="dd red"></span>Power cut / Graceful shutdown <span class="badge" id="dtPowerN">0</span></summary>
+      <div class="dt-list" id="dtPowerList"></div></details>
+    <details class="fold dt" id="dtNet"><summary><span class="dd orange"></span>No internet <span class="badge" id="dtNetN">0</span></summary>
+      <div class="dt-list" id="dtNetList"></div></details>
+  </section>
+
+  <!-- Per-file tracking -->
+  <section class="panel">
+    <h2>File tracking</h2>
+    <div class="hint" style="margin-bottom:10px">Every recording file and what happened to it. Click a row to see its full history.</div>
+    <div class="camtabs" id="fileTabs" role="tablist" aria-label="Show files of one camera"></div>
+    <table class="files">
+      <thead>
+        <tr><th>File</th><th>Status</th><th>Camera</th><th>Size</th><th>Updated</th></tr>
+      </thead>
+      <tbody id="fileRows"></tbody>
+    </table>
+    <div class="empty hidden" id="filesEmpty">No recordings yet.</div>
+  </section>
+</main>
+<div class="overlay top" id="winLive">
+  <div class="modal wide">
+    <header><h2>Live view</h2><button class="x" type="button" data-close aria-label="Close">&times;</button></header>
+    <div class="body">
+      <div class="camtabs" id="liveTabs" role="tablist" aria-label="Choose a camera"></div>
+      <div class="preview live-img" id="liveBox"><span>Choose a camera</span></div>
+      <div class="hint">Low-quality preview (about 5 frames per second, no sound) made by the device. Many cameras allow only a few connections; if recording stops while you watch, close this window. The preview stops by itself after 10 minutes.</div>
+      <div class="msg hidden" id="liveMsg"></div>
+    </div>
+    <footer><button class="btn" type="button" data-close>Close</button></footer>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}<script src="/static/logs.js"></script>{% endblock %}

@@ -1,0 +1,445 @@
+{% extends "base.html" %}
+{% block title %}Camera Setup - CCTV-SYSTEM{% endblock %}
+{% block headtitle %}Camera Setup{% endblock %}
+{% block body %}
+<main class="wrap">
+  <div class="page-title">
+    <span class="spacer"></span>
+    <button class="btn primary" id="addCam" type="button">+ Add Camera</button>
+  </div>
+  <div id="camList" class="cam-list"></div>
+</main>
+
+<!-- ============ Window 1: Add / Edit camera (two sections) ============ -->
+<div class="overlay" id="winCamera">
+  <div class="modal">
+    <header><h2 id="winTitle">Add Camera</h2><button class="x" type="button" data-close aria-label="Close">&times;</button></header>
+    <div class="body">
+      <div class="section-tiles">
+        <button class="section-tile" type="button" id="openCamCfg">
+          <h3>Camera Config</h3>
+          <p id="camCfgSummary">Camera name and feed source (RTSP or ONVIF)</p>
+        </button>
+        <button class="section-tile" type="button" id="openRecCfg">
+          <h3>Recording Config</h3>
+          <p id="recSummary">Duration, split size, save to USB or cloud</p>
+        </button>
+      </div>
+    </div>
+    <footer><button class="btn" type="button" data-close>Close</button></footer>
+  </div>
+</div>
+
+<!-- ============ Window 2: Camera Config ============ -->
+<div class="overlay top" id="winCamCfg">
+  <div class="modal wide">
+    <header><h2>Camera Config</h2><button class="x" type="button" data-close aria-label="Close">&times;</button></header>
+    <div class="body">
+      <label class="f"><span>Camera name</span>
+        <input type="text" id="cName" maxlength="40" placeholder="CAM 1" autocomplete="off">
+      </label>
+
+      <div class="group">
+        <div class="title">Camera feed source</div>
+        <div class="slidetog wide">
+          <span class="stl on" id="srcL">RTSP</span>
+          <label class="stsw"><input type="checkbox" id="srcTog" aria-label="Camera feed source: RTSP or ONVIF"><span class="sttrack"></span></label>
+          <span class="stl" id="srcR">ONVIF</span>
+        </div>
+        <input type="radio" name="src" value="rtsp" checked hidden><input type="radio" name="src" value="onvif" hidden>
+
+        <!-- RTSP -->
+        <div id="paneRtsp" class="grid" style="display:grid;gap:12px">
+          <label class="f"><span>RTSP URL</span>
+            <input type="text" id="cRtsp" placeholder="rtsp://user:password@192.168.1.20:554/stream1" autocomplete="off" spellcheck="false">
+          </label>
+        </div>
+
+        <!-- ONVIF -->
+        <div id="paneOnvif" class="hidden" style="display:grid;gap:12px">
+          <div class="row">
+            <button class="btn" type="button" id="onvSearch">Search cameras on the network</button>
+            <button class="btn" type="button" id="onvManual">Enter IP address manually</button>
+          </div>
+          <div class="found hidden" id="onvFound"></div>
+          <div class="grid2 hidden" id="onvHostBox">
+            <label class="f"><span>Camera IP address</span><input type="text" id="oHost" placeholder="192.168.1.20" autocomplete="off"></label>
+            <label class="f"><span>ONVIF port <span class="hint">(optional)</span></span><input type="number" id="oPort" min="1" max="65535" placeholder="80"></label>
+          </div>
+          <div class="grid2 hidden" id="onvCred">
+            <label class="f"><span>Username</span><input type="text" id="oUser" autocomplete="off"></label>
+            <label class="f"><span>Password</span><input type="password" id="oPass" autocomplete="new-password"></label>
+          </div>
+          <label class="f hidden" id="onvProfileBox"><span>Video profile</span><select id="oProfile"></select></label>
+        </div>
+
+        <!-- microphone: red = off, green = on -->
+        <div class="mic-row">
+          <div class="mic-text">
+            <b>Microphone</b>
+            <span class="hint">Record the camera's sound together with the video.</span>
+          </div>
+          <span class="mic-state on" id="micState">On</span>
+          <label class="switch" title="Microphone on / off">
+            <input type="checkbox" id="cAudio" checked aria-label="Microphone on or off">
+            <span class="track"></span>
+          </label>
+        </div>
+
+        <div class="row">
+          <button class="btn primary" type="button" id="btnTest">Test camera</button>
+          <span class="hint">Shows the live feed so you can check the camera works.</span>
+        </div>
+        <div class="msg hidden" id="testMsg"></div>
+        <div class="preview" id="testPreview"><span>Live preview appears here</span></div>
+      </div>
+
+      <div class="msg bad hidden" id="cfgErr"></div>
+    </div>
+    <footer>
+      <button class="btn" type="button" data-close title="Closes the window without saving. Use Save to keep your changes">Close</button>
+      <button class="btn primary" type="button" id="btnSaveCam">Save</button>
+    </footer>
+  </div>
+</div>
+
+<!-- ============ Window 3: Recording Config ============ -->
+<div class="overlay top" id="winRecCfg">
+  <div class="modal wide">
+    <header><h2>Recording Config</h2><button class="x" type="button" data-close aria-label="Close">&times;</button></header>
+    <div class="body">
+      <div class="group">
+        <div class="title center">Record first to</div>
+        <div class="slidetog wide">
+          <span class="stl on" id="rtL">RAM</span>
+          <label class="stsw"><input type="checkbox" id="recTo" aria-label="Record first to RAM or USB drive"><span class="sttrack"></span></label>
+          <span class="stl" id="rtR">USB drive</span>
+        </div>
+        <div class="hint center" id="recToHint">Live recording is written to RAM (fast, no wear on the drive). Best for normal files under 500 MB.</div>
+      </div>
+
+      <div class="reveal" id="ramReveal"><div class="reveal-in"><div class="group" id="ramGroup">
+        <div class="title">RAM size</div>
+        <div class="ramrow">
+          <span>Current: <b id="ramCur">-</b></span>
+          <input type="range" id="ramRange" min="128" max="4096" step="16" value="400" aria-label="RAM size">
+          <span class="ramval" id="ramVal">400 MB</span>
+          <button class="btn primary" id="ramSave" type="button">Save</button>
+        </div>
+        <div class="ramnote" id="ramNote">Change the slider to set a new size.</div>
+        <div class="ramnote hidden" id="ramAsk">
+          <b>Saved: <span id="ramNew"></span>.</b> Restart now to use it?
+          <div class="ramask-btns"><button class="btn red" id="ramNow" type="button">Restart now</button><button class="btn" id="ramLater" type="button">Later</button></div>
+        </div>
+      </div></div></div>
+
+      <div class="group">
+        <div class="title">Schedule recording</div>
+        <!-- schedule recording (all cameras) -->
+        <div class="mic-row">
+          <div class="mic-text">
+            <b>Record only at set times</b>
+            <span class="hint">Record only on chosen days and times. Off = record all the time.</span>
+          </div>
+          <span class="mic-state" id="schState">Off</span>
+          <label class="switch" title="Schedule on / off">
+            <input type="checkbox" id="schOn" aria-label="Schedule recording on or off">
+            <span class="track"></span>
+          </label>
+        </div>
+        <div class="reveal closed" id="schReveal"><div class="reveal-in"><div class="subcard" id="schBox">
+          <div class="subtitle">Days</div>
+          <div class="schpresets">
+            <button type="button" class="btn" data-preset="all">Every day</button>
+            <button type="button" class="btn" data-preset="week">Weekdays</button>
+            <button type="button" class="btn" data-preset="end">Weekend</button>
+          </div>
+          <div class="daypick" id="schDays">
+            <label><input type="checkbox" value="0" checked><span>Mon</span></label>
+            <label><input type="checkbox" value="1" checked><span>Tue</span></label>
+            <label><input type="checkbox" value="2" checked><span>Wed</span></label>
+            <label><input type="checkbox" value="3" checked><span>Thu</span></label>
+            <label><input type="checkbox" value="4" checked><span>Fri</span></label>
+            <label><input type="checkbox" value="5" checked><span>Sat</span></label>
+            <label><input type="checkbox" value="6" checked><span>Sun</span></label>
+          </div>
+          <div class="schtimes">
+            <label class="timebox"><span>From</span><input type="time" id="schStart" value="08:00"></label>
+            <span class="sch-to">to</span>
+            <label class="timebox"><span>Until</span><input type="time" id="schEnd" value="20:00"></label>
+          </div>
+          <div class="schsum" id="schSum"></div>
+        </div></div></div>
+
+      </div>
+
+      <div class="group">
+        <div class="title">Recording duration</div>
+        <div class="seg">
+          <label><input type="radio" name="dur" value="15" checked><span>15 minutes</span></label>
+          <label><input type="radio" name="dur" value="30"><span>30 minutes</span></label>
+          <label><input type="radio" name="dur" value="custom"><span>Custom</span></label>
+        </div>
+        <div class="hint" id="durHint">How long one recording file is. Shorter files are uploaded sooner and less is lost if the power goes off; longer files give fewer files. Custom: any length from 1 to 720 minutes.</div>
+        <div class="reveal closed" id="durReveal"><div class="reveal-in">
+          <label class="f" id="durCustomBox"><span>Custom duration (minutes)</span>
+            <input type="number" id="durCustom" min="0" max="720" placeholder="0"></label>
+        </div></div>
+      </div>
+
+      <div class="group">
+        <div class="title">Split size</div>
+        <div class="seg">
+          <label><input type="radio" name="split" value="default" checked><span id="splitDefaultLabel">46 MB (default)</span></label>
+          <label><input type="radio" name="split" value="custom"><span>Custom</span></label>
+        </div>
+        <div class="reveal closed" id="splitReveal"><div class="reveal-in">
+          <label class="f" id="splitCustomBox"><span>Custom split size (MB)</span>
+            <input type="number" id="splitCustom" min="0" max="49" placeholder="0"></label>
+        </div></div>
+        <div class="hint" id="splitHint">Telegram does not accept files above 50 MB, so larger recordings are split into parts.</div>
+      </div>
+
+      <div class="group">
+        <div class="title">Video size (encoding)</div>
+        <div class="mic-row">
+          <div class="mic-text">
+            <b>Make videos smaller</b>
+            <span class="hint">Re-encodes the video so the files get smaller. Off = the video is copied as it is (fast, original quality).</span>
+          </div>
+          <span class="mic-state" id="compState">Off</span>
+          <label class="switch" title="Video encoding on / off">
+            <input type="checkbox" id="rCompress" aria-label="Make videos smaller on or off">
+            <span class="track"></span>
+          </label>
+        </div>
+        <div class="reveal closed" id="compReveal"><div class="reveal-in"><div id="compBox">
+          <div class="seg">
+            <label><input type="radio" name="clevel" value="light" checked><span>Light<small>H.264 &middot; CRF 28</small></span></label>
+            <label><input type="radio" name="clevel" value="medium"><span>Medium<small>H.264 &middot; CRF 33</small></span></label>
+            <label><input type="radio" name="clevel" value="strong"><span>Strong<small>H.265 (HEVC) &middot; CRF 32</small></span></label>
+          </div>
+          <div class="hint">Light: H.264, about 30-40% smaller. Medium: H.264, about 50-60% smaller. Strong: H.265, about 65-70% smaller (some older phones cannot play H.265).
+            The video is encoded while it is recorded, so RAM does not fill up. The Raspberry Pi 3 is slow: if it cannot keep up with the camera, frames are lost. Use Light for one low-resolution camera; Strong (H.265) needs a much faster computer.</div>
+        </div></div></div>
+      </div>
+
+      <div class="group">
+        <div class="title center">Save recording</div>
+        <div class="hint center">Choose one. Recordings are saved to the USB drive <b>or</b> uploaded to the cloud.</div>
+        <div class="seg-wrap">
+          <div class="slidetog wide">
+            <span class="stl" id="svL">Save to USB</span>
+            <label class="stsw"><input type="checkbox" id="saveTog" aria-label="Save to USB or Cloud Upload"><span class="sttrack"></span></label>
+            <span class="stl on" id="svR">Cloud Upload</span>
+          </div>
+          <input type="radio" name="save" value="usb" hidden><input type="radio" name="save" value="cloud" checked hidden>
+        </div>
+
+        <!-- Save to USB -->
+        <div class="reveal closed" id="usbReveal"><div class="reveal-in"><div id="paneUsb" class="subcard">
+          <div class="subtitle">Folder on the USB drive</div>
+          <div class="seg-wrap">
+            <div class="seg">
+              <label><input type="radio" name="usbpath" value="default" checked><span>Default folder</span></label>
+              <label><input type="radio" name="usbpath" value="custom"><span>Custom folder</span></label>
+            </div>
+          </div>
+          <label class="f hidden" id="usbCustomBox"><span>Custom folder path</span>
+            <input type="text" id="usbCustom" placeholder="/mnt/usb/Cameras" autocomplete="off" spellcheck="false">
+            <span class="hint">The folder must be on the USB drive (it starts with /mnt/usb).</span></label>
+          <div class="pathline"><span class="muted">Recordings are saved to</span><code id="usbPathShown"></code></div>
+          <div class="mic-row" style="margin-top:12px">
+            <div class="mic-text">
+              <b>Auto delete old recordings</b>
+              <span class="hint">Removes old recordings from the USB drive by itself, so the drive does not get full.</span>
+            </div>
+            <span class="mic-state off" id="ucState">Off</span>
+            <label class="switch" title="Auto delete on / off">
+              <input type="checkbox" id="ucOn" aria-label="Auto delete old recordings on the USB drive">
+              <span class="track"></span>
+            </label>
+          </div>
+          <div class="reveal closed" id="ucReveal"><div class="reveal-in"><div class="subcard">
+            <div class="grid2">
+              <label class="f"><span>Keep recordings for (days)</span><input type="number" id="ucDays" min="1" max="3650" placeholder="30"></label>
+              <label class="f"><span>Also delete the oldest when the drive is fuller than (%)</span><input type="number" id="ucPct" min="0" max="95" placeholder="0 = off"></label>
+            </div>
+            <div class="schsum" id="ucSum"></div>
+          </div></div></div>
+        </div></div></div>
+
+        <!-- Cloud Upload -->
+        <div class="reveal" id="cloudReveal"><div class="reveal-in"><div id="paneCloud" class="subcard">
+          <div class="subtitle">Cloud service</div>
+          <div class="seg-wrap">
+            <div class="seg">
+              <label><input type="radio" name="cloud" value="telegram" checked><span>Telegram</span></label>
+              <label><input type="radio" name="cloud" value="gdrive"><span>Google Drive</span></label>
+            </div>
+          </div>
+          <div id="tgModeRow">
+            <div class="slidetog wide">
+              <span class="stl on" id="tmL">Bot <small>up to 50 MB</small></span>
+              <label class="stsw"><input type="checkbox" id="tgLarge" aria-label="Telegram: bot or my account"><span class="sttrack"></span></label>
+              <span class="stl" id="tmR">My account <small>up to 2 GB</small></span>
+            </div>
+            <div class="hint center" id="tgModeHint"></div>
+          </div>
+          <div class="reveal" id="svcReveal"><div class="reveal-in"><div class="svc-row" id="svcRow">
+            <div class="svc-info">
+              <b id="cloudSvcName">Telegram</b>
+              <span class="chip bad" id="cloudChip">Not configured</span>
+            </div>
+            <button class="btn" type="button" id="btnCloudCfg">Telegram details</button>
+          </div></div></div>
+          <div class="reveal closed" id="acctReveal"><div class="reveal-in">
+            <div class="svc-row" id="acctRow">
+              <div class="svc-info">
+                <b>Telegram</b>
+                <span class="chip bad" id="acctRowChip">Not signed in</span>
+              </div>
+              <button class="btn" type="button" id="btnAcctCfg">My Telegram account details</button>
+            </div>
+          </div></div>
+        </div></div></div>
+      </div>
+
+      <div class="group">
+        <div class="title">Alerts</div>
+        <div class="hint">Alerts (camera offline, internet, USB, power cut, crash, shutdown) are sent to your Telegram bot.</div>
+        <div class="svc-row">
+          <div class="svc-info">
+            <b>Telegram bot for alerts</b>
+            <span class="chip bad" id="alertChip">Not configured</span>
+          </div>
+          <button class="btn" type="button" id="btnAlertCfg">Telegram details</button>
+        </div>
+      </div>
+
+      <div class="msg bad hidden" id="recErr"></div>
+    </div>
+    <footer>
+      <button class="btn" type="button" data-close title="Closes the window without saving. Use Save to keep your changes">Close</button>
+      <button class="btn primary" type="button" id="btnSaveRec">Save</button>
+    </footer>
+  </div>
+</div>
+
+<!-- ============ Window: My Telegram account (big files up to 2 GB) ============ -->
+<div class="overlay top" id="winTgAcct">
+  <div class="modal">
+    <header><h2>My Telegram account</h2><button class="x" type="button" data-close aria-label="Close">&times;</button></header>
+    <div class="body">
+      <div id="tgAcct">
+            <div class="acct-head">
+              <b>Your Telegram account</b>
+              <span class="chip bad" id="acctChip">Not signed in</span>
+              <button class="btn" type="button" id="acctOut">Sign out</button>
+            </div>
+            <div id="acctForm">
+              <div class="hint">Get the API ID and API hash once from <b>my.telegram.org</b> (API development tools).</div>
+              <div class="grid2">
+                <label class="f"><span>API ID</span><input type="text" id="acId" inputmode="numeric" autocomplete="off" placeholder="1234567"></label>
+                <label class="f"><span>API hash</span><input type="password" id="acHash" autocomplete="off" placeholder="paste once"></label>
+              </div>
+              <label class="f"><span>Phone number (with country code)</span><input type="text" id="acPhone" autocomplete="off" placeholder="+919876543210"></label>
+              <div class="row"><button class="btn primary" type="button" id="acSend">Send login code</button></div>
+              <div class="hidden" id="acCodeBox">
+                <label class="f"><span>Login code from the Telegram app</span><input type="text" id="acOtp" inputmode="numeric" autocomplete="one-time-code" placeholder="12345"></label>
+              </div>
+              <div class="hidden" id="acPassBox">
+                <label class="f"><span>Two-step verification password</span><input type="password" id="acPwd" autocomplete="off"></label>
+              </div>
+              <div class="row hidden" id="acVerifyRow"><button class="btn primary" type="button" id="acVerify">Sign in</button></div>
+            </div>
+            <label class="f"><span>Send recordings to</span><input type="text" id="acTarget" autocomplete="off" placeholder="@username, group link or me (Saved Messages)"></label>
+            <div class="msg hidden" id="acMsg"></div>
+          </div>
+    </div>
+    <footer>
+      <button class="btn" type="button" data-close>Close</button>
+    </footer>
+  </div>
+</div>
+
+<!-- ============ Window 4: Telegram ============ -->
+<div class="overlay top" id="winTelegram">
+  <div class="modal">
+    <header><h2>Telegram</h2><button class="x" type="button" data-close aria-label="Close">&times;</button></header>
+    <div class="body">
+      <label class="f"><span>Bot name</span><input type="text" id="tgName" placeholder="My CCTV Bot" autocomplete="off"></label>
+      <label class="f"><span>Bot token</span>
+        <input type="password" id="tgToken" placeholder="123456789:AAExampleTokenFromBotFather" autocomplete="new-password"></label>
+      <label class="f"><span>Chat ID</span>
+        <div class="row">
+          <input class="grow" type="text" id="tgChat" placeholder="e.g. 123456789" autocomplete="off">
+          <button class="btn" type="button" id="tgDetect">Detect</button>
+        </div>
+        <span class="hint">Send any message to your bot in Telegram, then press Detect.</span>
+      </label>
+      <details class="help">
+        <summary>How do I get a bot token?</summary>
+        <ol>
+          <li>In Telegram, open the bot called BotFather and send /newbot.</li>
+          <li>Choose a name; BotFather replies with the bot token. Paste it above.</li>
+          <li>Open your new bot, press Start and send any message.</li>
+          <li>Press Detect to fill in the Chat ID.</li>
+        </ol>
+      </details>
+      <div class="msg hidden" id="tgMsg"></div>
+    </div>
+    <footer>
+      <button class="btn" type="button" id="tgTest">Send test message</button>
+      <button class="btn" type="button" data-close>Cancel</button>
+      <button class="btn primary" type="button" id="tgSave">Save</button>
+    </footer>
+  </div>
+</div>
+
+<!-- ============ Window 5: Google Drive ============ -->
+<div class="overlay top" id="winGdrive">
+  <div class="modal">
+    <header><h2>Google Drive</h2><button class="x" type="button" data-close aria-label="Close">&times;</button></header>
+    <div class="body">
+      <div class="grid2">
+        <label class="f"><span>OAuth Client ID</span><input type="text" id="gdId" autocomplete="off" spellcheck="false"></label>
+        <label class="f"><span>OAuth Client Secret</span><input type="password" id="gdSecret" autocomplete="new-password"></label>
+      </div>
+      <label class="f"><span>Drive folder name</span><input type="text" id="gdFolder" placeholder="CCTV-SYSTEM" autocomplete="off"></label>
+      <label class="row"><input type="checkbox" id="gdPerCam" checked> <span>Create a separate sub-folder for each camera</span></label>
+
+      <div class="row">
+        <span class="chip bad" id="gdChip">Not connected</span>
+        <button class="btn" type="button" id="gdConnect">Connect Google Drive</button>
+        <button class="btn" type="button" id="gdTest">Test</button>
+        <button class="btn danger hidden" type="button" id="gdDisconnect">Disconnect</button>
+      </div>
+
+      <div class="group hidden" id="gdFlow">
+        <div>On any device open <a id="gdLink" href="#" target="_blank" rel="noopener"></a> and enter this code:</div>
+        <div class="code-box" id="gdCode"></div>
+        <div class="hint">Waiting for you to approve access&hellip;</div>
+      </div>
+
+      <details class="help">
+        <summary>How do I get a Client ID and Secret?</summary>
+        <ol>
+          <li>Open Google Cloud Console and create (or pick) a project.</li>
+          <li>Enable the Google Drive API for the project.</li>
+          <li>Configure the OAuth consent screen and add yourself as a test user (or publish the app).</li>
+          <li>Create credentials: OAuth client ID with application type &ldquo;TVs and Limited Input devices&rdquo;.</li>
+          <li>Copy the Client ID and Client Secret here, press Connect and approve access.</li>
+        </ol>
+      </details>
+      <div class="msg hidden" id="gdMsg"></div>
+    </div>
+    <footer>
+      <button class="btn" type="button" data-close>Cancel</button>
+      <button class="btn primary" type="button" id="gdSave">Save</button>
+    </footer>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}<script src="/static/setup.js"></script>{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Update - CCTV-SYSTEM{% endblock %}
+{% block body %}
+<main class="wrap narrow" id="updRoot">
+  <div class="page-title center"><h1>Update</h1></div>
+
+  <section class="panel">
+    <h2>Version</h2>
+    <div class="verrow"><span class="muted">Installed</span><b id="verNow">-</b></div>
+    <div class="verrow"><span class="muted">Newest on GitHub</span><b id="verNew">not checked yet</b></div>
+    <div class="verrow"><span class="muted">Source</span><span id="verRepo" class="muted">-</span></div>
+    <div class="msg hidden" id="updMsg"></div>
+    <div class="row end">
+      <button class="btn" type="button" id="btnCheck">Check for updates</button>
+      <button class="btn primary hidden" type="button" id="btnUpdate">Update now</button>
+    </div>
+  </section>
+
+  <div class="reveal closed" id="updProg"><div class="reveal-in">
+    <section class="panel">
+      <h2 id="updTitle">Updating</h2>
+      <div class="upstep" id="stepDl">
+        <div class="uphead"><span>Downloading</span><span id="dlInfo" class="muted"></span></div>
+        <div class="upbar"><i id="dlBar"></i></div>
+      </div>
+      <div class="upstep" id="stepIn">
+        <div class="uphead"><span>Updating</span><span id="inInfo" class="muted"></span></div>
+        <div class="upbar"><i id="inBar"></i></div>
+      </div>
+      <div class="hint" id="updNote"></div>
+    </section>
+  </div></div>
+
+  <section class="panel">
+    <h2>Good to know</h2>
+    <div class="hint">The update replaces the panel and recorder program with the newest version from GitHub and restarts
+      CCTV-SYSTEM (recordings in RAM are saved to the USB drive first). Your settings, password and recordings stay as they are.
+      Files on the device itself (<code>run.sh</code>, <code>boot.sh</code>) and a new Docker image are not changed by this page:
+      if the update says that a rebuild is needed, run <code>sh run.sh</code> once on the device.</div>
+    <div class="row end"><button class="btn" type="button" id="btnRevert">Use the original version</button></div>
+  </section>
+</main>
+{% endblock %}
+{% block scripts %}<script src="/static/update.js"></script>{% endblock %}
