@@ -180,7 +180,7 @@ def create_app():
     @app.route("/logout", methods=["GET", "POST"])
     def logout():
         ctx.auth.logout(_token())
-        resp = redirect("/login", code=303) if request.method == "GET" else jsonify({"ok": True})
+        resp = redirect("/", code=303) if request.method == "GET" else jsonify({"ok": True})
         resp.delete_cookie(auth.COOKIE, path="/")
         return resp
 
