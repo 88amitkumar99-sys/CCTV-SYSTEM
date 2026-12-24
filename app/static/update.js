@@ -71,8 +71,7 @@
       info = d; latest = d.latest; paint();
       if (d.error) showMsg($("#updMsg"), d.error, "bad");
       else if (latest && d.installed && d.installed.sha === latest.sha) showMsg($("#updMsg"), "You already have the newest version.", "ok");
-      else if (latest && !d.installed) showMsg($("#updMsg"), "You run the original version from the Docker image. The newest GitHub version can be installed.", "ok");
-      else if (latest) showMsg($("#updMsg"), "A new version is available.", "ok");
+      else if (latest) showMsg($("#updMsg"), "A newer version is available. New version: " + label(latest), "ok");
     } catch (e) { showMsg($("#updMsg"), e.message, "bad"); }
     busy(btn, false);
   }
