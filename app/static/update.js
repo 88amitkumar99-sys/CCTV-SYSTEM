@@ -53,10 +53,10 @@
     try {
       const d = await api("GET", "/api/update/status");
       info = d; paint(); progress(d.state);
-      if (waiting && d.state.phase === "idle") { location.reload(); return; }   // came back after the restart
+      if (waiting && d.state.phase === "idle") { location.href = "/"; return; }   // came back after the restart
       if (["downloading", "installing"].includes(d.state.phase)) { timer = setTimeout(poll, 500); return; }
       if (d.state.phase === "restarting") { waiting = true; timer = setTimeout(poll, 2500); return; }
-      if (waiting) { location.reload(); return; }
+      if (waiting) { location.href = "/"; return; }
     } catch (e) {
       if (waiting) { $("#updNote").textContent = "Restarting... the page reloads when CCTV-SYSTEM is back."; timer = setTimeout(poll, 2500); return; }
     }

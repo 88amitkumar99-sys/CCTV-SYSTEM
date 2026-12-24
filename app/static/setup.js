@@ -453,15 +453,15 @@ $("#ramNow").addEventListener("click", async (e) => {
   try {
     await api("POST", "/api/system/restart", {});
     $("#ramAsk").classList.add("hidden");
-    renderRam("Restarting CCTV-SYSTEM... this page reloads when it is back (about 20 seconds).");
+    renderRam("Restarting CCTV-SYSTEM... you go to the home page when it is back (about 20 seconds).");
     toast("CCTV-SYSTEM is restarting", "warn");
     // only the container restarts, not the device: wait until the panel answers again, then reload
     let down = false;
     for (let i = 0; i < 60; i++) {
       await new Promise((r) => setTimeout(r, 2000));
-      try { const r = await fetch("/api/auth/ping", { method: "POST" }); if (down && r.status < 500) return location.reload(); }
+      try { const r = await fetch("/api/auth/ping", { method: "POST" }); if (down && r.status < 500) return location.href = "/"; }
       catch (_) { down = true; }
-      if (i > 8 && !down) return location.reload();       // restart finished faster than our polling
+      if (i > 8 && !down) return location.href = "/";       // restart finished faster than our polling
     }
   } catch (err) { toast(err.message, "bad"); }
   busy(btn, false);
