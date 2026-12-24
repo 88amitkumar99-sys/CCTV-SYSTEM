@@ -309,3 +309,55 @@ input[type=range]::-moz-range-thumb { cursor: pointer; }
 @keyframes upmove { from { margin-left: 0; } to { margin-left: 84%; } }
 #updRoot .msg { margin: 12px 0; }
 #updRoot .row.end { margin-top: 12px; }
+
+/* ---- phones: nothing may be wider than the screen ---- */
+.modal { min-width: 0; }
+.modal .body { grid-template-columns: minmax(0, 1fr); }
+.modal .body > *, .group > *, .subcard > *, .reveal-in > * { min-width: 0; }
+.modal, .modal .body, .group, .subcard, .panel { box-sizing: border-box; max-width: 100%; }
+.group img, .modal img, .live-img { max-width: 100%; height: auto; }
+.modal pre, .modal code, .hint, .ramnote, .msg { overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .overlay { padding: 10px 8px; }
+  .modal header { padding: 12px 14px; }
+  .modal .body { padding: 12px 12px; gap: 12px; }
+  .modal footer { padding: 10px 12px; flex-wrap: wrap; }
+  .group { padding: 12px 10px; }
+  .slidetog { gap: 10px; }
+  .stl { min-width: 0; font-size: 14px; }
+  .stsw { flex: none; }
+  .ramrow { gap: 10px; }
+  .ramrow input[type=range] { min-width: 0; flex: 1 1 100%; order: 3; }
+  .ramrow .ramval { margin-left: auto; }
+  .seg { flex-wrap: wrap; }
+  .seg label { flex: 1 1 auto; }
+  .seg label span { text-align: center; padding-left: 10px; padding-right: 10px; }
+  .schtimes { flex-wrap: wrap; gap: 8px; }
+  .daypick { flex-wrap: wrap; }
+  .mic-row { gap: 10px; }
+  .mic-row .mic-text { flex: 1 1 0; min-width: 0; }
+  .verrow { flex-direction: column; gap: 2px; }
+  .verrow b { text-align: left; }
+  .row.end { flex-wrap: wrap; }
+  .row.end .btn { flex: 1 1 auto; }
+  .cam { flex-wrap: wrap; }
+  .cam .actions, .cam .ctl { flex: 1 1 100%; justify-content: flex-end; }
+  table { display: block; overflow-x: auto; }
+  input[type=text], input[type=number], input[type=password], input[type=time], select, textarea { max-width: 100%; box-sizing: border-box; }
+}
+
+/* phone header: logo + buttons on one line, the page tabs below (they scroll sideways when they do not fit) */
+@media (max-width: 700px) {
+  .topbar, .topbar.plain { display: flex !important; flex-wrap: wrap; align-items: center; gap: 8px 8px; }
+  .crumbs { display: contents; }
+  .brand { order: 1; margin-right: auto; }
+  .top-title { order: 4; flex: 1 1 100%; text-align: center; }
+  #btnTheme { order: 2; }
+  .menu { order: 3; }
+  .navpill { order: 5; flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; border-radius: 999px; }
+  .navpill::-webkit-scrollbar { display: none; }
+  .navpill a { padding: 8px 14px; flex: none; }
+  .term-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .term-bar label, .term-bar .tiny, label.tiny { white-space: nowrap; }
+}
+@media (max-width: 600px) { .tabs button { white-space: nowrap; padding-left: 6px; padding-right: 6px; font-size: 14px; } }
