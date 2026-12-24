@@ -312,9 +312,11 @@ input[type=range]::-moz-range-thumb { cursor: pointer; }
 
 /* ---- phones: nothing may be wider than the screen ---- */
 .modal { min-width: 0; }
+.modal { max-width: 640px; } .modal.wide { max-width: 760px; }
 .modal .body { grid-template-columns: minmax(0, 1fr); }
 .modal .body > *, .group > *, .subcard > *, .reveal-in > * { min-width: 0; }
-.modal, .modal .body, .group, .subcard, .panel { box-sizing: border-box; max-width: 100%; }
+.modal, .modal .body, .group, .subcard, .panel { box-sizing: border-box; }
+.modal .body, .group, .subcard, .panel { max-width: 100%; }
 .group img, .modal img, .live-img { max-width: 100%; height: auto; }
 .modal pre, .modal code, .hint, .ramnote, .msg { overflow-wrap: anywhere; }
 @media (max-width: 600px) {
@@ -361,3 +363,10 @@ input[type=range]::-moz-range-thumb { cursor: pointer; }
   .term-bar label, .term-bar .tiny, label.tiny { white-space: nowrap; }
 }
 @media (max-width: 600px) { .tabs button { white-space: nowrap; padding-left: 6px; padding-right: 6px; font-size: 14px; } }
+
+.revertbox { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 14px; padding: 14px 16px;
+  border: 1px dashed #e0a3ad; border-radius: 12px; background: rgba(224, 70, 90, .06); }
+.revertbox b { display: block; margin-bottom: 4px; }
+.revertbox .hint { margin: 0; }
+@media (max-width: 600px) { .revertbox { flex-direction: column; align-items: stretch; } }
+.revertbox .btn { flex: none; white-space: nowrap; }
