@@ -37,7 +37,14 @@
       CCTV-SYSTEM (recordings in RAM are saved to the USB drive first). Your settings, password and recordings stay as they are.
       Files on the device itself (<code>run.sh</code>, <code>boot.sh</code>) and a new Docker image are not changed by this page:
       if the update says that a rebuild is needed, run <code>sh run.sh</code> once on the device.</div>
-    <div class="row end"><button class="btn" type="button" id="btnRevert">Use the original version</button></div>
+    <div class="revertbox">
+      <div>
+        <b>Go back to the original version</b>
+        <div class="hint">Removes the update you installed from GitHub and returns to the version that came with the Docker image.
+          Use this if a new version does not work well. Your settings, password and recordings stay. CCTV-SYSTEM restarts.</div>
+      </div>
+      <button class="btn red" type="button" id="btnRevert">Go back</button>
+    </div>
   </section>
 </main>
 {% endblock %}
