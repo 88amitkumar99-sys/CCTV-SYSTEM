@@ -370,3 +370,5 @@ input[type=range]::-moz-range-thumb { cursor: pointer; }
 .revertbox .hint { margin: 0; }
 @media (max-width: 600px) { .revertbox { flex-direction: column; align-items: stretch; } }
 .revertbox .btn { flex: none; white-space: nowrap; }
+.modal.confirm { max-width: 420px; }
+.modal.confirm footer { gap: 10px; }

@@ -88,7 +88,7 @@
     busy(btn, false);
   });
   $("#btnRevert").addEventListener("click", async () => {
-    if (!confirm("Go back to the original version from the Docker image? CCTV-SYSTEM will restart.")) return;
+    if (!(await askConfirm("Go back to the original version?", "CCTV-SYSTEM restarts and runs the version that came with the Docker image. Your settings, password and recordings stay.", "Go back"))) return;
     try { await api("POST", "/api/update/revert"); waiting = true; clearTimeout(timer); poll(); }
     catch (e) { showMsg($("#updMsg"), e.message, "bad"); }
   });

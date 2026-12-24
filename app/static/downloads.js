@@ -571,7 +571,7 @@ function bind() {
   $("#btnBack2").addEventListener("click", back);
   $$("#srcTabs button").forEach((b) => b.addEventListener("click", () => { if (b.dataset.src !== DL.src) setSource(b.dataset.src, false); }));
   $("#lgLogout").addEventListener("click", async () => {
-    if (!confirm("Log out of the Telegram account that is used for downloading?")) return;
+    if (!(await askConfirm("Log out of Telegram?", "The Telegram account used for downloading is signed out.", "Log out"))) return;
     try { await api("POST", "/api/dl/logout"); toast("Signed out of Telegram", "ok"); } catch (e) { toast(e.message, "bad"); }
     DL.loggedIn = false;
     closeWin("winTg");
@@ -606,7 +606,7 @@ function bind() {
   });
 
   $("#btnCancel").addEventListener("click", async () => {
-    if (!confirm("Cancel the download?")) return;
+    if (!(await askConfirm("Cancel the download?", "Files that are already downloaded stay on the USB drive.", "Stop download"))) return;
     $("#btnCancel").disabled = true;
     $("#btnCancel").textContent = "Cancelling…";
     try { await api("POST", "/api/dl/cancel"); } catch (e) { toast(e.message, "bad"); }

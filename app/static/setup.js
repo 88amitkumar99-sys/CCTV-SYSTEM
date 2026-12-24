@@ -75,7 +75,7 @@ $("#camList").addEventListener("click", async (e) => {
   if (btn.dataset.act === "edit") {
     openCameraWindow(cam);
   } else if (btn.dataset.act === "delete") {
-    if (!confirm(`Delete camera "${cam.name}"? Its settings will be removed.`)) return;
+    if (!(await askConfirm("Delete camera?", `"${cam.name}" and its settings will be removed. Recordings that are already saved stay where they are.`, "Delete"))) return;
     try {
       await api("DELETE", "/api/cameras/" + id);
       toast("Camera deleted", "ok");
@@ -798,7 +798,7 @@ $("#gdTest").addEventListener("click", async (e) => {
 });
 
 $("#gdDisconnect").addEventListener("click", async () => {
-  if (!confirm("Disconnect Google Drive? Uploads stop until you connect again.")) return;
+  if (!(await askConfirm("Disconnect Google Drive?", "Uploads stop until you connect again.", "Disconnect"))) return;
   try {
     await api("POST", "/api/gdrive/disconnect");
     await loadConfig();

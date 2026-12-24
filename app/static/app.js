@@ -116,6 +116,24 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && openWindows.length) closeOrApply(openWindows[openWindows.length - 1]);
 });
 
+/* confirmation window inside the page (instead of the browser's own pop-up): askConfirm(title, text, okLabel, danger) -> Promise<boolean> */
+function askConfirm(title, text, okLabel, danger) {
+  return new Promise((resolve) => {
+    const ov = document.createElement("div");
+    ov.className = "overlay top open";
+    ov.innerHTML = '<div class="modal confirm" role="alertdialog" aria-modal="true"><header><h2>' + esc(title) + '</h2></header>' +
+      '<div class="body"><p class="muted" style="margin:0">' + esc(text) + '</p></div>' +
+      '<footer><button class="btn" type="button" data-no>Cancel</button>' +
+      '<button class="btn ' + (danger === false ? "primary" : "red") + '" type="button" data-yes>' + esc(okLabel || "Yes") + '</button></footer></div>';
+    const done = (v) => { document.removeEventListener("keydown", onKey, true); ov.remove(); resolve(v); };
+    const onKey = (e) => { if (e.key === "Escape") { e.stopImmediatePropagation(); e.preventDefault(); done(false); } };
+    document.addEventListener("keydown", onKey, true);
+    ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest("[data-no]")) done(false); else if (e.target.closest("[data-yes]")) done(true); });
+    document.body.appendChild(ov);
+    ov.querySelector("[data-no]").focus();
+  });
+}
+
 /* set a button busy / idle */
 function busy(btn, on, label) {
   if (!btn) return;
@@ -159,7 +177,7 @@ const logoutBtn = document.getElementById("btnLogout");
 if (logoutBtn) {
   logoutBtn.addEventListener("click", async () => {
     try { await fetch("/logout", { method: "POST" }); } catch (e) { /* ignore */ }
-    location.href = "/login";
+    location.href = "/";                    // after logging out you land on the home page
   });
 }
 

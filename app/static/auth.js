@@ -135,7 +135,7 @@ if (secRoot) {
   $("#offBtn").addEventListener("click", async (e) => {
     const btn = e.currentTarget;
     showMsg($("#offMsg"), "");
-    if (!confirm("Remove the password? Everybody on your network can then open Setup and Downloads.")) return;
+    if (!(await askConfirm("Remove the password?", "Everybody on your network can then open Setup and Downloads.", "Remove password"))) return;
     busy(btn, true, "Removing...");
     try {
       await api("POST", "/api/security/disable", { current: $("#offPw").value });
