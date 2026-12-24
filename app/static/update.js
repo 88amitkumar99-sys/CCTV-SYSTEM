@@ -88,11 +88,10 @@
     busy(btn, false);
   });
   $("#btnRevert").addEventListener("click", async () => {
-    if (!confirm("Go back to the original version that is inside the Docker image? CCTV-SYSTEM will restart.")) return;
+    if (!confirm("Go back to the original version from the Docker image? CCTV-SYSTEM will restart.")) return;
     try { await api("POST", "/api/update/revert"); waiting = true; clearTimeout(timer); poll(); }
     catch (e) { showMsg($("#updMsg"), e.message, "bad"); }
   });
 
-  poll();
-  check();
+  poll();                 // only shows the installed version; GitHub is asked when you press "Check for updates"
 })();
