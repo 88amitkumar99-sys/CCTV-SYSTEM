@@ -293,12 +293,12 @@ pre.cmd { margin: 10px 0 0; padding: 10px 12px; background: #050c18; border: 1px
 /* raw log: black terminal window with zoom buttons in the top right corner */
 .term { position: relative; border: 1px solid #2a2f3a; border-radius: 12px; overflow: hidden; background: #000; }
 .term-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 10px 7px 14px;
-  background: #15171c; border-bottom: 1px solid #2a2f3a; }
+  background: #000; border-bottom: 1px solid #1a1d24; }
 .term-title { font-family: var(--mono); font-size: 13px; color: #9aa4b2; }
 .term-tools { display: flex; align-items: center; gap: 8px; }
 .term-tools .row.tiny { font-size: 13px; color: #9aa4b2; gap: 6px; }
 .tbtn { appearance: none; min-width: 34px; height: 30px; padding: 0 9px; display: inline-grid; place-items: center; border-radius: 8px;
-  border: 1px solid #353b48; background: #20242c; color: #e5e9f0; font: 700 17px/1 var(--mono); cursor: pointer; text-decoration: none; }
+  border: 1px solid #2a2f3a; background: #0d0f13; color: #e5e9f0; font: 700 17px/1 var(--mono); cursor: pointer; text-decoration: none; }
 .tbtn:hover { background: #2b303b; border-color: #4a5264; text-decoration: none; }
 .term-body { height: 460px; overflow: auto; padding: 12px 14px; background: #000; color: #d7dde8; font-family: var(--mono);
   font-size: 13px; line-height: 1.5; resize: vertical; }
