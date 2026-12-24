@@ -19,6 +19,7 @@
     // "Update now" only appears when GitHub has a version that is not installed yet
     const available = !!latest && !(info && info.installed && info.installed.sha === latest.sha);
     $("#btnUpdate").classList.toggle("hidden", !available);
+    $("#btnCheck").classList.toggle("hidden", available);   // an update was found: only "Update now" stays
   }
 
   function bar(id, pct) { $(id).style.width = Math.max(0, Math.min(100, pct)) + "%"; }
