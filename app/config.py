@@ -21,6 +21,7 @@ CONFIG_PATH = os.path.join(DATA_DIR, "config.json")
 DB_PATH = os.path.join(DATA_DIR, "cctv.db")
 STATE_PATH = os.path.join(DATA_DIR, "state.json")
 RAM_SIZE_PATH = os.path.join(DATA_DIR, "ram_mb")                # RAM disk size (MB) used by boot.sh / run.sh at the next boot
+GO_HOME_PATH = os.path.join(DATA_DIR, "go_home")                 # written before a restart: the next Setup / Update page visit is sent to Home once
 RESTART_REQ_PATH = os.path.join(DATA_DIR, "restart_request2")    # the host helper (boot.sh) applies the RAM size and restarts this container
 RAM_MB_MIN, RAM_MB_MAX, RAM_MB_DEFAULT = 128, 4096, 400
 USB_FLAG_PATH = os.path.join(DATA_DIR, "usb_pending.json")

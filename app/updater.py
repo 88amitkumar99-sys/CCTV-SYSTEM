@@ -152,8 +152,18 @@ def install_zip(zip_path, info):
     return rebuild
 
 
+def mark_go_home():
+    try:
+        with open(config.GO_HOME_PATH, "w") as f:
+            f.write(str(time.time()))
+    except OSError:
+        pass
+
+
 def restart_soon(delay=4.0):
     """Graceful stop (saves RAM recordings first); Docker's restart policy starts the container again."""
+    mark_go_home()                      # after the restart the browser (even one with old page code) is sent to Home
+
     def go():
         time.sleep(delay)
         os.kill(os.getpid(), signal.SIGTERM)

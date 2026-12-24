@@ -123,6 +123,14 @@ def create_app():
     @app.before_request
     def _guard():
         p = request.path
+        if request.method == "GET" and p in ("/setup", "/update") and os.path.exists(config.GO_HOME_PATH):
+            try:
+                fresh = time.time() - os.path.getmtime(config.GO_HOME_PATH) < 900
+                os.remove(config.GO_HOME_PATH)
+            except OSError:
+                fresh = False
+            if fresh:                                       # first visit after a restart that the panel started: go Home
+                return redirect("/", code=302)
         if p in public_exact or p.startswith(public_prefix):
             return None
         if not ctx.auth.enabled():                          # no password set: everything is open
@@ -599,6 +607,7 @@ def create_app():
             if s.get("old_helper"):
                 return _err("An OLD restart helper is running on the device. Copy the new files and run  sh run.sh  once; it replaces the old helper.")
             return _err("The restart helper is not running. Run  sh run.sh  once on the device (see data/boot.log).")
+        updater.mark_go_home()
         atomic_write_text(config.RESTART_REQ_PATH, str(now()))
         bus.warn("Restart requested from the panel - CCTV-SYSTEM restarts in a few seconds (the device itself is not rebooted)")
         return jsonify({"ok": True})
