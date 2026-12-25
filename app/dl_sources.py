@@ -38,7 +38,15 @@ def _hint(secret):
 
 
 def drive_default_path():
-    return os.path.join(config.USB_ROOT, config.USB_APP_DIRNAME, "Google Drive downloads")
+    return os.path.join(config.USB_ROOT, config.USB_APP_DIRNAME, "Google-Drive-Downloads")
+
+
+OLD_DRIVE_PATH = os.path.join(config.USB_ROOT, config.USB_APP_DIRNAME, "Google Drive downloads")
+
+
+def _drive_saved_path():
+    p = (read_json(DRIVE_SETTINGS, {}) or {}).get("download_path") or ""
+    return drive_default_path() if not p or p.rstrip("/") == OLD_DRIVE_PATH else p
 
 
 def _err(msg, code=400):
@@ -263,8 +271,9 @@ def _drive_worker(ids, dest):
             prog.set(message=msg)
     except Exception as e:  # noqa: BLE001
         log.warning("drive download stopped: %s", mask(e))
-        prog.set(status="error", message=f"Download stopped: {mask(e)}", download_speed="0 KB/s")
-        bus.error(f"Download stopped: {mask(e)}", tag="DOWNLOAD")
+        why = "The USB drive was removed or stopped answering. Connect it again and start the download again." if not ctx.usb.present() else mask(e)
+        prog.set(status="error", message=f"Download stopped: {why}", download_speed="0 KB/s")
+        bus.error(f"Download stopped: {why}", tag="DOWNLOAD")
 
 
 # =============================================================================== USB drive
@@ -413,7 +422,7 @@ def register(app):
         configured, working, error = _drive_state()
         return jsonify({"ok": True, "internet": dl._internet(), "configured": configured, "working": working,
                         "error": error, "download": dl.prog.get(), "default_path": drive_default_path(),
-                        "path": (read_json(DRIVE_SETTINGS, {}) or {}).get("download_path") or drive_default_path(),
+                        "path": _drive_saved_path(), "usb_present": bool(ctx.usb.present()),
                         "usb_root": config.USB_ROOT, "gdrive": _public_gdrive()})
 
     @app.get("/api/gd/thumb/<fid>")
@@ -451,7 +460,7 @@ def register(app):
             return _err("A download is already running.", 409)
         dest = dl.clean_dest(d.get("download_path") or drive_default_path())
         if not ctx.usb.present():
-            return _err("The USB drive was not found. Connect it and try again.")
+            return _err("The USB drive was not found. Recordings are saved on the USB drive, so connect it first and press Start downloading again.")
         if any(i not in _drive["files"] for i in ids):
             return _err("The list is out of date. Scan the files again.")
         atomic_write_json(DRIVE_SETTINGS, {"download_path": dest})

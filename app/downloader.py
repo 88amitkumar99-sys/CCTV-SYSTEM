@@ -216,7 +216,10 @@ def safe_filename(name, fallback):
 
 
 def default_download_path():
-    return os.path.join(config.USB_ROOT, config.USB_APP_DIRNAME, "Telegram downloads")
+    return os.path.join(config.USB_ROOT, config.USB_APP_DIRNAME, "Telegram-Downloads")
+
+
+OLD_DEFAULT_PATH = os.path.join(config.USB_ROOT, config.USB_APP_DIRNAME, "Telegram downloads")
 
 
 # =============================================================================== settings
@@ -226,7 +229,8 @@ _settings_lock = threading.Lock()
 def load_settings():
     d = read_json(SETTINGS_PATH, {}) or {}
     out = {k: str(d.get(k) or "") for k in ("api_id", "api_hash", "phone", "chat_target")}
-    out["download_path"] = str(d.get("download_path") or "") or default_download_path()
+    p = str(d.get("download_path") or "")
+    out["download_path"] = default_download_path() if not p or p.rstrip("/") == OLD_DEFAULT_PATH else p
     return out
 
 
@@ -695,8 +699,9 @@ def _download_worker(ids, dest):
             engine.run(_co_download(ids, dest))
     except Exception as e:  # noqa: BLE001
         log.warning("download stopped: %s", mask(e))
-        prog.set(status="error", message=f"Download stopped: {_err_text(e)}", download_speed="0 KB/s")
-        bus.error(f"Download stopped: {_err_text(e)}", tag="DOWNLOAD")
+        why = "The USB drive was removed or stopped answering. Connect it again and start the download again." if not ctx.usb.present() else _err_text(e)
+        prog.set(status="error", message=f"Download stopped: {why}", download_speed="0 KB/s")
+        bus.error(f"Download stopped: {why}", tag="DOWNLOAD")
 
 
 # =============================================================================== HTTP routes
@@ -762,7 +767,7 @@ def register(app):
     def dl_status():
         s = load_settings()
         out = {"ok": True, "internet": _internet(), "connected": False, "logged_in": False,
-               "telethon_error": telethon_error(), "download": prog.get()}
+               "telethon_error": telethon_error(), "download": prog.get(), "usb_present": bool(ctx.usb.present())}
         if out["telethon_error"] or not (s["api_id"].isdigit() and s["api_hash"]):
             return jsonify(out)
         try:
@@ -887,7 +892,7 @@ def register(app):
             return _err("A download is already running.", 409)
         dest = clean_dest(d.get("download_path") or s["download_path"])
         if not ctx.usb.present():
-            return _err("The USB drive was not found. Connect it and try again.")
+            return _err("The USB drive was not found. Recordings are saved on the USB drive, so connect it first and press Start downloading again.")
         if engine.client is None or any(i not in engine.cache for i in ids):
             return _err("The list is out of date. Scan the files again.")
         s["download_path"] = dest
