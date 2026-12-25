@@ -5,7 +5,15 @@
   let latest = null, info = null, timer = null, waiting = false;
 
   const short = (v) => (v && v.sha ? v.sha.slice(0, 7) : "");
-  const when = (s) => { try { return new Date(s).toLocaleString(); } catch (e) { return s || ""; } };
+  // date / month / year, then the time (12-hour with AM / PM), e.g. 25/12/2026, 6:33:34 PM
+  const when = (s) => {
+    try {
+      const d = new Date(s);
+      if (isNaN(d)) return s || "";
+      return d.toLocaleString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric", hour: "numeric", minute: "2-digit",
+        second: "2-digit", hour12: true }).replace(/\b(am|pm)\b/, (m) => m.toUpperCase());
+    } catch (e) { return s || ""; }
+  };
   const mb = (n) => (n / 1048576).toFixed(1) + " MB";
   const label = (v) => v ? `${short(v)}${v.message ? " - " + v.message : ""}${v.date ? " (" + when(v.date) + ")" : ""}` : "";
 
