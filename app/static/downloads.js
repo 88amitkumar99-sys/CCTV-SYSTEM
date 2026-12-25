@@ -45,6 +45,14 @@ function chips(list) {
     `<span class="chip ${ok ? "ok" : "bad"}">${esc(ok ? yes : no)}</span>`).join("");
 }
 
+// downloads are saved on the USB drive: tell the user before they start when it is missing
+function usbWarn(present) {
+  DL.usbMissing = !present;
+  const m = $("#dlMsg");
+  if (!present) showMsg(m, "The USB drive was not found. Downloaded recordings are saved on the USB drive, so connect it before you start downloading.", "warn");
+  else if (m.textContent.startsWith("The USB drive was not found")) showMsg(m, "", "");
+}
+
 function setSource(src, first) {
   DL.src = src;
   try { localStorage.setItem("dlSrc", src); } catch (e) { /* storage blocked */ }
@@ -70,7 +78,9 @@ async function refreshStatus() {
       if (DL.src !== src) return;
       chips([[d.internet, "Internet: online", "Internet: offline"],
              [d.connected, "Telegram server: connected", "Telegram server: not connected"],
-             [d.logged_in, "Telegram login: signed in", "Telegram login: signed out"]]);
+             [d.logged_in, "Telegram login: signed in", "Telegram login: signed out"],
+             [d.usb_present, "USB drive: connected", "USB drive: not found"]]);
+      usbWarn(d.usb_present);
       DL.loggedIn = !!d.logged_in;
       // signed out: only "Log in to Telegram"; signed in: only "Telegram settings"
       $("#btnLogin").classList.toggle("hidden", DL.loggedIn);
@@ -86,7 +96,9 @@ async function refreshStatus() {
       DL.gdPath = d.path;
       if (DL.view === "filter" && !$("#dPath").value) $("#dPath").value = d.path;
       chips([[d.internet, "Internet: online", "Internet: offline"],
-             [d.configured && d.working, "Google Drive: connected", d.configured ? "Google Drive: not working" : "Google Drive: not configured"]]);
+             [d.configured && d.working, "Google Drive: connected", d.configured ? "Google Drive: not working" : "Google Drive: not configured"],
+             [d.usb_present, "USB drive: connected", "USB drive: not found"]]);
+      usbWarn(d.usb_present);
       showMsg($("#noLib"), d.configured ? (d.working ? "" : d.error) : "", "bad");
       $("#btnScan").disabled = !d.configured;
       $("#btnLogin").classList.toggle("hidden", d.configured);
